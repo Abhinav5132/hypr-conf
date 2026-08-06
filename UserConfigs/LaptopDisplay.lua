@@ -1,0 +1,12 @@
+-- ==================================================
+--  KoolDots -> hypr-lua (2026)
+--  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
+-- ==================================================
+-- NOTE: This file is used by laptop-lid display behaviour.
+-- See UserConfigs/Laptops.lua
+--
+-- Keep this as a plain Lua module. Since Hyprland requires it at boot it must
+-- always evaluate to something valid; if you want the laptop monitor disabled,
+-- place an hl.monitor() call below:
+--   hl.monitor({ output = "eDP-1", mode = "disable" })
+-- ==================================================

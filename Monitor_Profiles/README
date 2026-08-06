@@ -1,14 +1,13 @@
-# Create a Monitor profile you want to on this directory
+# Monitor Profiles (hypr-lua)
 
-# Create a unique file name i.e. Mirror, or Office, Scale, etc etc
+Profiles in this directory are Lua monitor configs selected via
+`scripts/MonitorProfiles.sh`.
 
-# tip: You can easily create a profile using nwg-displays
-# after creating a profile using nwg-displays, copy the ~/.config/hypr/monitors.conf file to this directory with a unique file name
-# suggest not to call it default
+- `default.lua` - the default Lucid monitor configuration.
+- `README` - this file (ignored by the picker).
 
+Each profile is copied to `monitors.lua` (the Lua tree's monitor file loaded by
+`hyprland.lua` via `require("monitors")`).
 
-# Note, after selecting Profiles wanted via Rofi (SUPER SHIFT E), previous content of ~/.config/hypr/monitors.conf will be backed up and named as Previous_Profile.conf
-
-# Monitor profile should be loaded automatically once selected by KooL Rofi Settings ROfi Menu, unless you disabled the auto-reload function on Hyprland settings.
-# However, if it does not load, kindly log out and re-login. This seem apparent if you are using a Virtual Environment.
-
+To add a monitor, copy `default.lua` to a new name and edit the `hl.monitor()`
+entries (see https://wiki.hyprland.org/Configuring/Monitors/).
