@@ -5,5 +5,6 @@ hl.monitor({
     output   = "desc:Najing CEC Panda FPD Technology CO. ltd 0x004D",
     mode     = "1920x1080@144.0",
     position = "0x0",
-    scale    = 0.9999999999999997,
+    scale    = 1,
+    -- VRR is enabled globally via misc.vrr in configs/SystemSettings.lua
 })

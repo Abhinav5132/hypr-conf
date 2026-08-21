@@ -20,7 +20,7 @@ file_exists() {
 }
 
 # Kill already running processes (exclude waybar to avoid double reloads)
-_ps=(rofi swaync ags)
+_ps=(rofi ags)
 for _prs in "${_ps[@]}"; do
   if pidof "${_prs}" >/dev/null; then
     pkill "${_prs}"
@@ -34,11 +34,8 @@ pkill -f 'waybar-cava\..*\.conf' 2>/dev/null || true
 # quit ags & relaunch ags
 #ags -q && ags &
 
-# quit quickshell & relaunch quickshell
-pkill qs && qs &
-
 # some process to kill (exclude waybar to avoid restart loops)
-for pid in $(pidof rofi swaync ags swaybg); do
+for pid in $(pidof rofi ags swaybg); do
   kill -SIGUSR1 "$pid"
   sleep 0.1
 done
@@ -54,11 +51,9 @@ else
   waybar &
 fi
 
-# relaunch swaync
+# reload mako (notification daemon) so theme changes apply
 sleep 0.3
-swaync >/dev/null 2>&1 &
-# reload swaync
-swaync-client --reload-config
+makoctl reload >/dev/null 2>&1 || true
 
 # Relaunching rainbow borders if the script exists
 sleep 1

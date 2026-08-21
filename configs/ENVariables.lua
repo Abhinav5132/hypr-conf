@@ -54,6 +54,9 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 --- java apps (run on native Wayland) ---
 hl.env("JAVA_TOOL_OPTIONS", "-Dawt.toolkit.name=WLToolkit")
 
+--- accessibility bridge off (no screen reader in use; saves at-spi processes) ---
+hl.env("NO_AT_BRIDGE", "1")
+
 --- NVIDIA ---
 -- Only applied when the NVIDIA dGPU is actually active (module loaded).
 -- With supergfxctl in "Integrated" mode the module is unloaded, so these are

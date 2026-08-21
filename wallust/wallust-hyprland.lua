@@ -1,5 +1,5 @@
 -- /* ---- https://github.com/LinuxBeginnings ---- */
--- /* wallust generated - colors-hyprland (Lua) - DO NOT EDIT */
+-- /* wallust template - colors-hyprland (Lua) */
 
 local colors = {
     background = "rgb(1A1A1B)",

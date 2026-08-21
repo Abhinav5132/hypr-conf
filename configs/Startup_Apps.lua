@@ -21,17 +21,16 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scriptsDir .. "/Dropterminal.sh \"kitty --class kitty-dropterm\"")
     hl.exec_cmd(scriptsDir .. "/Polkit.sh")
     hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("swaync")
+    hl.exec_cmd("mako") -- lightweight notification daemon (replaced swaync)
     hl.exec_cmd("blueman-applet")
-    hl.exec_cmd("rog-control-center")
+    -- hl.exec_cmd("rog-control-center") -- perf: start on demand instead
     hl.exec_cmd(scriptsDir .. "/PortalHyprland.sh")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("qs -c overview") -- Quickshell Overview
+    -- hl.exec_cmd("qs -c overview") -- perf: Quickshell Overview disabled
     hl.exec_cmd("hypridle")
 
-    -- Clipboard manager
+    -- Clipboard manager (text only; image history watcher removed for perf)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
     -- Initialize layout-aware J/K keybinds (was exec-once in Startup_Apps.conf)
     hl.exec_cmd(scriptsDir .. "/KeybindsLayoutInit.sh")

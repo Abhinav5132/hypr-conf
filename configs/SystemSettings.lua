@@ -88,6 +88,8 @@ hl.config({
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
+        vrr = 2, -- panel advertises 48-144Hz FreeSync (EDID); 2 = fullscreen-only
+                 -- keeps desktop at fixed 144Hz (no VRR flicker), VRR for games/video
         mouse_move_enables_dpms = true,
         enable_swallow = false,
         swallow_regex = "^(kitty)$",
@@ -113,18 +115,23 @@ hl.config({
     },
 
     -- Could help when scaling and not pixelating
+    -- NOTE: kept enabled as an idle fallback for X11-only apps (~110MB RAM, 0% CPU).
+    -- All Wayland-capable apps are forced native via ENVariables.lua env vars,
+    -- so Xwayland stays client-less unless something truly needs X11.
+    -- (Hyprland cannot start Xwayland on-demand; disabling here breaks those
+    --  apps silently until re-login.)
     xwayland = {
         enabled = true,
         force_zero_scaling = true,
     },
 
     render = {
-        direct_scanout = 0,
+        direct_scanout = 1, -- battery: bypass compositing for fullscreen surfaces
     },
 
     cursor = {
         sync_gsettings_theme = true,
-        no_hardware_cursors = 1, -- change to 1 to disable hardware cursors
+        no_hardware_cursors = 0, -- 0 = hardware cursors (perf/battery win on AMD)
         enable_hyprcursor = true,
         warp_on_change_workspace = 2,
         no_warps = true,

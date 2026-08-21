@@ -33,12 +33,8 @@ done
 # quit ags & relaunch ags
 #ags -q && ags &
 
-# quit quickshell & relaunch quickshell
-pkill qs && qs &
-
-
-# reload swaync
-swaync-client --reload-config
+# reload mako (notification daemon)
+makoctl reload >/dev/null 2>&1 || true
 
 # Relaunching rainbow borders if the script exists
 sleep 1

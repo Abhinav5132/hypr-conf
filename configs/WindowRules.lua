@@ -184,7 +184,7 @@ hl.window_rule({
     match            = { title = "^[Pp]icture-in-[Pp]icture$" },
     float            = true,
     move             = { "72%", "7%" },
-    opacity          = "0.95 0.75",
+    opacity          = "1.0",
     pin              = true,
     keep_aspect_ratio = true,
     size             = { "monitor_w*0.3", "monitor_h*0.3" },
@@ -332,7 +332,7 @@ hl.window_rule({
     float   = true,
     center  = true,
     size    = { "monitor_w*0.7", "monitor_h*0.7" },
-    opacity = "0.9 0.7",
+    opacity = "1.0",
 })
 
 -- Named rule for Settings (tag)
@@ -342,7 +342,7 @@ hl.window_rule({
     float   = true,
     center  = true,
     size    = { "monitor_w*0.7", "monitor_h*0.7" },
-    opacity = "0.8 0.7",
+    opacity = "1.0",
 })
 
 -- Named rule for Viewer (tag)
@@ -351,7 +351,7 @@ hl.window_rule({
     match   = { tag = "viewer" },
     float   = true,
     center  = true,
-    opacity = "0.82 0.75",
+    opacity = "1.0",
 })
 
 -- Named rule for KooL Settings (tag)
