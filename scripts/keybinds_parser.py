@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
+#  KoolDots -> hypr-lua (2026)
+#  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
 # ==================================================
+# Parses Lua keybind configs (hl.bind("MODS + KEY", action, { description = ... }))
+# and produces a rofi-friendly listing, mirroring the old hyprlang parser.
 import sys
 import re
 import os
@@ -12,240 +12,150 @@ import os
 def normalize_combo(combo):
     return combo.replace(" ", "").replace("\t", "")
 
-def extract_combo(line):
-    # Remove comments and whitespace
-    line = re.sub(r'\s*#.*$', '', line).strip()
-    
-    if '=' not in line:
-        return None
-        
-    try:
-        rhs = line.split('=', 1)[1]
-        parts = [p.strip() for p in rhs.split(',')]
-        if len(parts) < 2:
-            return None
-            
-        mods = parts[0]
-        key = parts[1]
-        return f"{mods},{key}"
-    except Exception:
-        return None
+def extract_combo_from_lua(first_arg):
+    """Given the first argument of hl.bind(...), return "MODS,KEY" (or "KEY")."""
+    arg = first_arg.strip()
+
+    # Literal string: "SUPER + D"  /  "XF86AudioRaiseVolume"
+    m = re.match(r'^["\'](.*)["\']$', arg)
+    if m:
+        combo = m.group(1)
+        return combo
+
+    # Concatenation: mainMod .. " + D"  /  mainMod .. " + SHIFT + Q"
+    m = re.match(r'^\s*(mainMod|"SUPER")\s*\.\.\s*["\']\s*(.*?)\s*["\']$', arg)
+    if m:
+        mod = "SUPER"
+        rest = m.group(2)
+        if rest.startswith("+"):
+            rest = rest[1:].strip()
+        combo = f"{mod} + {rest}" if rest else mod
+        return combo
+
+    # Variable only: e.g. mainMod  (rare) -> treat as SUPER
+    if arg == "mainMod":
+        return "SUPER"
+
+    return arg
+
+def find_matching_paren(s, start):
+    """s[start] must be '('. Returns index of matching ')'."""
+    depth = 0
+    for i in range(start, len(s)):
+        c = s[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(s) - 1
+
+def parse_bind_call(call_body):
+    """Parse inside hl.bind( ... ). Returns (combo, description) or None."""
+    # Split top-level commas (ignoring parens and strings)
+    parts = []
+    depth = 0
+    cur = []
+    in_str = None
+    i = 0
+    body = call_body
+    while i < len(body):
+        c = body[i]
+        if in_str:
+            cur.append(c)
+            if c == in_str and (i == 0 or body[i-1] != "\\"):
+                in_str = None
+            i += 1
+            continue
+        if c in "\"'":
+            in_str = c
+            cur.append(c)
+        elif c == "(":
+            depth += 1
+            cur.append(c)
+        elif c == ")":
+            depth -= 1
+            cur.append(c)
+        elif c == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    if cur:
+        parts.append("".join(cur).strip())
+
+    if len(parts) < 2:
+        return None, None
+
+    combo = extract_combo_from_lua(parts[0])
+    if not combo:
+        return None, None
+
+    desc = ""
+    for p in parts[2:]:
+        m = re.search(r'description\s*=\s*["\']([^"\']*)["\']', p)
+        if m:
+            desc = m.group(1)
+            break
+    return combo, desc
 
 def parse_files(files):
-    # Data structures to match original logic
-    binding_map = {}        # combo -> effective line
-    source_map = {}         # combo -> source file
-    user_bind_map = {}      # combo -> user bind line
-    unbound_user = {}       # combo -> True if explicitly unbound in user file
-    seen_any_bind = {}      # combo -> True if seen
-    default_seen = {}       # combo -> True if default bind exists
-    
-    # We assume the last file in the list is the user config (UserKeybinds.conf)
-    # This matches the bash script logic where user_keybinds_conf is passed last
-    if not files:
-        return [], []
-        
-    user_conf_path = files[-1] if len(files) > 1 else None
+    binding_map = {}   # normalized combo -> (combo, desc)
+    seen_any_bind = {}
 
     for file_path in files:
         if not os.path.exists(file_path):
             continue
-            
         try:
-            with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                for line in f:
-                    line = line.rstrip('\n')
-                    if not line or line.strip().startswith('#'):
-                        continue
-                        
-                    is_bind = re.match(r'^\s*bind[a-z]*\s*=', line)
-                    is_unbind = re.match(r'^\s*unbind\s*=', line)
-                    
-                    if is_bind:
-                        combo_raw = extract_combo(line)
-                        if not combo_raw:
-                            continue
-                        combo = normalize_combo(combo_raw)
-                        seen_any_bind[combo] = True
-                        
-                        is_user_file = (file_path == user_conf_path)
-                        
-                        if not is_user_file:
-                            default_seen[combo] = True
-                            
-                        # prefer user bind, else first seen
-                        if combo not in source_map:
-                            binding_map[combo] = line
-                            source_map[combo] = file_path
-                            
-                        if is_user_file:
-                            user_bind_map[combo] = line
-                            binding_map[combo] = line
-                            source_map[combo] = file_path
-                            
-                    elif is_unbind:
-                        combo_raw = extract_combo(line)
-                        if not combo_raw:
-                            continue
-                        combo = normalize_combo(combo_raw)
-                        
-                        if file_path == user_conf_path:
-                            unbound_user[combo] = True
-                            
-                        # If unbind is found, we should remove the bind from our map
-                        # so it doesn't show up in the menu.
-                        if combo in binding_map:
-                            del binding_map[combo]
-                        if combo in source_map:
-                            del source_map[combo]
-                            
+            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
         except Exception as e:
-            # Silently ignore read errors to mimic bash behavior or log to stderr
             sys.stderr.write(f"Error reading {file_path}: {e}\n")
             continue
 
-    # Build results
-    raw_keybinds = []
-    missing_unbind_suggestions = []
-    
-    for combo in seen_any_bind:
-        eff_line = binding_map.get(combo)
-        src = source_map.get(combo)
-        
-        if not eff_line:
-            continue
-            
-        raw_keybinds.append(eff_line)
-        
-        # Check for missing unbind suggestions
-        # If user overrides a default but didn't unbind in user file
-        if (src == user_conf_path and 
-            combo in default_seen and 
-            combo not in unbound_user):
-            
-            # Create suggestion: replace 'bind' with 'unbind'
-            suggest = re.sub(r'^\s*bind[a-z]*', 'unbind', eff_line)
-            missing_unbind_suggestions.append(suggest)
-            
-    return raw_keybinds, missing_unbind_suggestions
+        for m in re.finditer(r'\bhl\.bind\s*\(', content):
+            open_idx = content.index("(", m.start())
+            close_idx = find_matching_paren(content, open_idx)
+            call_body = content[open_idx + 1:close_idx]
+            combo, desc = parse_bind_call(call_body)
+            if not combo:
+                continue
+            norm = normalize_combo(combo)
+            seen_any_bind[norm] = True
+            # later files (user configs) override earlier ones
+            binding_map[norm] = (combo, desc, file_path)
 
-def format_for_rofi(raw_binds):
-    formatted_lines = []
-    
-    for line in raw_binds:
-        # line is like "bind = MODS, KEY, DISPATCHER, PARAMS" or "bindd = ..."
-        # Parsing logic from awk script:
-        
-        # 1. Cleaner binder
-        match = re.match(r'^\s*(bind[a-z]*)\s*=(.*)', line)
-        if not match:
-            continue
-            
-        binder = match.group(1).replace(" ", "").replace("\t", "")
-        rhs = match.group(2).strip()
-        
-        # "bind" ends in d, but doesn't have a description. "bindd" does.
-        # Original script logic `index(binder, "d")>0` was likely buggy for "bind".
-        # We'll assume strict check for bindd or similar if needed, 
-        # but avoiding "bind" having a description is crucial for correct output.
-        has_desc = 'd' in binder and binder != 'bind'
+    return binding_map, seen_any_bind
 
-        # Split by comma regex (handling spaces)
-        parts = [p.strip() for p in rhs.split(',')]
-        
-        if len(parts) < 2:
+def format_for_rofi(binding_map, seen_any_bind):
+    formatted = []
+    for norm in seen_any_bind:
+        entry = binding_map.get(norm)
+        if not entry:
             continue
-            
-        mods = parts[0]
-        key = parts[1]
-        
-        desc = ""
-        dispatcher = ""
-        params = ""
-        
-        start_idx = 0
-        
-        if has_desc:
-            desc = parts[2] if len(parts) >= 3 else ""
-            dispatcher = parts[3] if len(parts) >= 4 else ""
-            start_idx = 4
+        combo, desc, _ = entry
+        combo = combo.replace("mainMod", "SUPER")
+        if desc:
+            formatted.append(f"{combo} — {desc}")
         else:
-            dispatcher = parts[2] if len(parts) >= 3 else ""
-            start_idx = 3
-            
-        # Collect params
-        remaining_parts = []
-        if start_idx < len(parts):
-            for i in range(start_idx, len(parts)):
-                if parts[i]:
-                    remaining_parts.append(parts[i])
-        
-        if remaining_parts:
-            params = ", ".join(remaining_parts)
-            
-        # Formatting mods
-        mods = mods.replace("$mainMod", "SUPER")
-        mods = re.sub(r'[ \t]+', '+', mods)
-        
-        # Build combo string
-        if mods and key:
-            combo_str = f"{mods}+{key}"
-        elif key:
-            combo_str = key
-        else:
-            combo_str = mods
-            
-        # Final Print Format
-        if has_desc and desc:
-            formatted_lines.append(f"{combo_str} — {desc}")
-        elif dispatcher:
-            if params:
-                formatted_lines.append(f"{combo_str} — {dispatcher} {params}")
-            else:
-                formatted_lines.append(f"{combo_str} — {dispatcher}")
-        else:
-            formatted_lines.append(combo_str)
-            
-    return formatted_lines
+            formatted.append(combo)
+    return formatted
 
 def main():
     if len(sys.argv) < 2:
-        # No files provided
         sys.exit(0)
-        
+
     config_files = sys.argv[1:]
-    
-    binds, suggestions = parse_files(config_files)
-    
-    if not binds:
+    binding_map, seen_any_bind = parse_files(config_files)
+
+    if not seen_any_bind:
         print("no keybinds found.")
         sys.exit(1)
-        
-    formatted = format_for_rofi(binds)
-    
-    for line in formatted:
+
+    for line in format_for_rofi(binding_map, seen_any_bind):
         print(line)
-        
-    # Handle suggestions (print to stderr or a specific file if needed, 
-    # but the original script assigns it to a variable 'msg'.
-    # To pass this back to bash, we might need a separate mechanism or just print to a known file.)
-    if suggestions:
-        import tempfile
-        try:
-            with tempfile.NamedTemporaryFile(mode='w', delete=False, prefix='hypr-unbind-suggestions-', suffix='.conf') as tf:
-                tf.write('\n'.join(suggestions) + '\n')
-                # We print a special marker line to stdout that the bash script can capture?
-                # Or better, just print to stderr and let the user ignore it, 
-                # OR, since the original script specifically puts it in the Rofi message,
-                # we can print a special string at the END of stdout or to a side channel.
-                
-                # Let's decide to print the valid keybinds to stdout (for rofi).
-                # And print the suggestion file path to a known location or specific fd if possible.
-                # Simplest: Write to a fixed temp file location that the bash script checks.
-                with open("/tmp/hypr_keybind_suggestions_file", "w") as sf:
-                    sf.write(tf.name)
-        except Exception:
-            pass
 
 if __name__ == "__main__":
     main()

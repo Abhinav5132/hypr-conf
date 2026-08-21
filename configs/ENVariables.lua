@@ -17,7 +17,7 @@ hl.env("CLUTTER_BACKEND", "wayland")
 
 -- Run SDL2 applications on Wayland.
 -- Remove or set to x11 if games that provide older SDL versions cause issues
--- hl.env("SDL_VIDEODRIVER", "wayland")
+hl.env("SDL_VIDEODRIVER", "wayland")
 
 --- XDG Specifications ---
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
@@ -47,16 +47,32 @@ hl.env("HYPRCURSOR_SIZE", "24")
 --- firefox ---
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 
---- electron >28 apps (may help) ---
+--- electron >28 apps (force native Wayland) ---
 -- https://www.electronjs.org/docs/latest/api/environment-variables
-hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto") -- auto: Wayland if possible, X11 otherwise
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
+
+--- java apps (run on native Wayland) ---
+hl.env("JAVA_TOOL_OPTIONS", "-Dawt.toolkit.name=WLToolkit")
 
 --- NVIDIA ---
--- From Hyprland Wiki; used when nvidia gpu is detected
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
-hl.env("GSK_RENDERER", "ngl")
+-- Only applied when the NVIDIA dGPU is actually active (module loaded).
+-- With supergfxctl in "Integrated" mode the module is unloaded, so these are
+-- skipped and VA-API/GLX auto-detect the AMD iGPU -> hardware video decode works.
+-- When you switch to Hybrid/dGPU mode (requires re-login), Hyprland re-runs this
+-- config and the NVIDIA variables are applied again.
+local function file_exists(path)
+    local f = io.open(path, "r")
+    if f then f:close() return true end
+    return false
+end
+
+if file_exists("/sys/module/nvidia/initstate") then
+    -- From Hyprland Wiki; used when nvidia gpu is detected
+    hl.env("LIBVA_DRIVER_NAME", "nvidia") -- libva-nvidia-driver bridge (NVDEC)
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+    hl.env("NVD_BACKEND", "direct")
+    hl.env("GSK_RENDERER", "ngl")
+end
 
 --- additional ENVs for nvidia. Caution, activate with care ---
 -- hl.env("GBM_BACKEND", "nvidia-drm")

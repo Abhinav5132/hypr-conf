@@ -10,7 +10,7 @@
 # Possible values: "wallust_random", "rainbow", "gradient_flow"
 EFFECT_TYPE="gradient_flow"
 
-WALLUST_COLORS_SOURCE="$HOME/.config/hypr/wallust/wallust-hyprland.conf"
+WALLUST_COLORS_SOURCE="$HOME/.config/hypr/wallust/wallust-hyprland.lua"
 
 WALLUST_COLORS=()
 
@@ -18,7 +18,7 @@ WALLUST_COLORS=()
 if [[ "$EFFECT_TYPE" == "wallust_random" || "$EFFECT_TYPE" == "gradient_flow" ]]; then
     # Accept either hex (0xffRRGGBB) or rgb(r,g,b) and normalize to 0xffRRGGBB
     mapfile -t WALLUST_COLORS < <(
-        grep -E '^\$color[0-9]+' "$WALLUST_COLORS_SOURCE" | awk '
+        grep -E '^\s*color[0-9]+\s*=' "$WALLUST_COLORS_SOURCE" | awk '
         function hex2(s){ return (length(s)==6 ? "0xff"s : ""); }
         function rgb2(r,g,b){ return sprintf("0xff%02x%02x%02x", r, g, b); }
         {

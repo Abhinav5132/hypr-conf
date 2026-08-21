@@ -128,7 +128,7 @@ wallust run -s "$wallpaper_path" || true
 wallust_targets=(
   "$HOME/.config/waybar/wallust/colors-waybar.css"
   "$HOME/.config/rofi/wallust/colors-rofi.rasi"
-  "$HOME/.config/hypr/wallust/wallust-hyprland.conf"
+  "$HOME/.config/hypr/wallust/wallust-hyprland.lua"
 )
 wait_for_templates "$start_ts" "${wallust_targets[@]}" || true
 
@@ -195,7 +195,7 @@ kitty_cfg="$HOME/.config/wallust/wallust-kitty.toml"
   if pidof ghostty >/dev/null; then
     for pid in $(pidof ghostty); do kill -SIGUSR2 "$pid" 2>/dev/null || true; done
   fi
-  # Reload Hyprland so new border colors from wallust-hyprland.conf take effect
+  # Reload Hyprland so new border colors from wallust-hyprland.lua take effect
   if command -v hyprctl >/dev/null 2>&1; then
     hyprctl reload >/dev/null 2>&1 || true
   fi

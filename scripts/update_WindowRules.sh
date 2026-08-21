@@ -6,10 +6,13 @@
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
 # Script to update WindowRules config if Hyprland version is >= 0.53
+# NOTE: In the Lua tree, window rules live in configs/WindowRules.lua and are
+# already written for modern Hyprland. This updater is kept for the rare case
+# where a legacy WindowRules-config-v3.lua file is present.
 
 CONFIGS_DIR="$HOME/.config/hypr/configs"
-TARGET_FILE="$CONFIGS_DIR/WindowRules.conf"
-V3_FILE="$CONFIGS_DIR/WindowRules-config-v3.conf"
+TARGET_FILE="$CONFIGS_DIR/WindowRules.lua"
+V3_FILE="$CONFIGS_DIR/WindowRules-config-v3.lua"
 
 if [[ ! -f "$V3_FILE" ]]; then
   echo "Error: Source configuration file not found: $V3_FILE"
@@ -49,7 +52,7 @@ if [ "$SMALLEST" = "$REQUIRED_VER" ]; then
   echo "Version $VERSION >= $REQUIRED_VER. Updating WindowRules config..."
   # Backup existing config if it exists
   if [ -f "$TARGET_FILE" ]; then
-    echo "Backing up existing WindowRules.conf to WindowRules.conf.bak"
+    echo "Backing up existing WindowRules.lua to WindowRules.lua.bak"
     mv "$TARGET_FILE" "$TARGET_FILE.bak"
   fi
   cp "$V3_FILE" "$TARGET_FILE"

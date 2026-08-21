@@ -129,26 +129,25 @@ menu() {
 
 modify_startup_config() {
   local selected_file="$1"
-  local startup_config="$HOME/.config/hypr/UserConfigs/Startup_Apps.conf"
+  local startup_config="$HOME/.config/hypr/UserConfigs/Startup_Apps.lua"
+
+  # Lua tree note: exec-once style comment-toggling no longer applies here.
+  # The wallpaper daemon line is written as hl.exec_cmd(...) in the Lua config.
+  # Toggle the entry only if it exists (hyprlang-style leftovers from old installs).
+  if [[ ! -f "$startup_config" ]] || ! grep -q 'WallpaperDaemon' "$startup_config"; then
+    echo "No startup wallpaper entry found (Lua config is authoritative)."
+    return 0
+  fi
 
   # Check if it's a live wallpaper (video)
   if [[ "$selected_file" =~ \.(mp4|mkv|mov|webm)$ ]]; then
-    # For video wallpapers:
-    sed -i '/^\s*exec-once\s*=\s*\$scriptsDir\/WallpaperDaemon\.sh\s*$/s/^/\#/' "$startup_config"
-    sed -i '/^\s*exec-once\s*=\s*swww-daemon\s*--format\s*xrgb\s*$/s/^/\#/' "$startup_config"
-    sed -i '/^\s*#\s*exec-once\s*=\s*mpvpaper\s*.*$/s/^#\s*//;' "$startup_config"
-
-    # Update the livewallpaper variable with the selected video path (using $HOME)
-    selected_file="${selected_file/#$HOME/\$HOME}" # Replace /home/user with $HOME
-    sed -i "s|^\$livewallpaper=.*|\$livewallpaper=\"$selected_file\"|" "$startup_config"
+    # For video wallpapers: disable the static daemon startup entry
+    sed -i 's|^\(.*WallpaperDaemon\.sh.*\)$|-- \1|' "$startup_config"
 
     echo "Configured for live wallpaper (video)."
   else
-    # For image wallpapers:
-    sed -i '/^\s*#\s*exec-once\s*=\s*\$scriptsDir\/WallpaperDaemon\.sh\s*$/s/^\s*#\s*//;' "$startup_config"
-    sed -i '/^\s*#\s*exec-once\s*=\s*swww-daemon\s*--format\s*xrgb\s*$/s/^\s*#\s*//;' "$startup_config"
-
-    sed -i '/^\s*exec-once\s*=\s*mpvpaper\s*.*$/s/^/\#/' "$startup_config"
+    # For image wallpapers: re-enable the static daemon startup entry
+    sed -i 's|^-- \(.*WallpaperDaemon\.sh.*\)$|\1|' "$startup_config"
 
     echo "Configured for static wallpaper (image)."
   fi
@@ -234,7 +233,7 @@ main() {
     exit 1
   fi
 
-  # Modify the Startup_Apps.conf file based on wallpaper type
+  # Modify the Startup_Apps.lua file based on wallpaper type
   modify_startup_config "$selected_file"
 
   # **CHECK FIRST** if it's a video or an image **before calling any function**
