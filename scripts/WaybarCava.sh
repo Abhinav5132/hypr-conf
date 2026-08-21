@@ -5,27 +5,26 @@
 #  License: GNU GPLv3
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # ==================================================
-# WaybarCava.sh — safer single-instance handling, cleanup, and robustness
-# Original concept by LinuxBeginnings; this variant focuses on lifecycle hardening.
+# WaybarCava.sh — playback-gated cava visualizer for waybar
+# Streams cava frames only while a media player reports "Playing";
+# emits blank frames when idle so the module clears instead of burning
+# CPU on a frozen visualizer. Falls back to always-on streaming when
+# playerctl is unavailable.
 
 set -euo pipefail
 
-# Ensure cava exists
 if ! command -v cava >/dev/null 2>&1; then
   echo "cava not found in PATH" >&2
   exit 1
 fi
 
+HAVE_PLAYERCTL=0
+command -v playerctl >/dev/null 2>&1 && HAVE_PLAYERCTL=1
+
+POLL_INTERVAL="${CAVA_POLL_INTERVAL:-1}"
+
 # Proactively reap any stale Waybar-spawned cava (unique temp conf names)
 pkill -f 'waybar-cava\..*\.conf' 2>/dev/null || true
-
-# 0..7 → ▁▂▃▄▅▆▇█
-bar="▁▂▃▄▅▆▇█"
-dict="s/;//g"
-bar_length=${#bar}
-for ((i = 0; i < bar_length; i++)); do
-  dict+=";s/$i/${bar:$i:1}/g"
-done
 
 # Single-instance guard (only kill our previous instance if it’s still alive)
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
@@ -64,6 +63,37 @@ data_format = ascii
 ascii_max_range = 7
 EOF
 
-# Stream cava output and translate digits 0..7 to bar glyphs
-# (no exec: keep this shell as the parent so the trap can reap children)
-cava -p "$config_file" | sed -u "$dict"
+# 0..7 → ▁▂▃▄▅▆▇█
+bar="▁▂▃▄▅▆▇█"
+dict="s/;//g"
+bar_length=${#bar}
+for ((i = 0; i < bar_length; i++)); do
+  dict+=";s/$i/${bar:$i:1}/g"
+done
+
+playing() {
+  [[ $HAVE_PLAYERCTL -eq 0 ]] && return 0
+  playerctl --all-players status 2>/dev/null | grep -q '^Playing$'
+}
+
+stop_pipeline() {
+  [[ -n "${job_pid:-}" ]] || return 0
+  kill "$job_pid" 2>/dev/null || true
+  wait "$job_pid" 2>/dev/null || true
+  job_pid=""
+}
+
+job_pid=""
+while true; do
+  if playing; then
+    if [[ -z "$job_pid" ]]; then
+      cava -p "$config_file" | sed -u "$dict" &
+      job_pid=$!
+    fi
+    sleep "$POLL_INTERVAL"
+  else
+    stop_pipeline
+    printf '\n'
+    sleep "$POLL_INTERVAL"
+  fi
+done

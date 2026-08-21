@@ -1,0 +1,2 @@
+# Sync power profile + CPU boost on AC plug/unplug (runs as root)
+ACTION=="change", SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="/usr/bin/systemd-run --no-block --quiet --collect /home/techy/.config/hypr/scripts/PowerProfilesAuto.sh"
