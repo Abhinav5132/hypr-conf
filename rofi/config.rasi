@@ -1,0 +1,5 @@
+/* Rofi Configuration */
+
+@import "~/.config/rofi/0-shared-fonts.rasi"
+
+@theme "~/.config/rofi/themes/LonerOrZ.rasi"
