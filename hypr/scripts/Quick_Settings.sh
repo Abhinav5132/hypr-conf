@@ -33,13 +33,11 @@ Edit System Default Startup Apps
 Edit System Default Settings
 --- UTILITIES ---
 Choose Kitty Terminal Theme
-Choose Ghostty Terminal Theme
 Configure Monitors (nwg-displays)
 GTK Settings (nwg-look)
 QT Apps Settings (qt6ct)
 Choose Hyprland Animations
 Choose Monitor Profiles
-Choose Rofi Themes
 Search Keybinds
 Toggle Waybar Weather units (C/F)
 Toggle Game Mode
@@ -62,13 +60,11 @@ main() {
         "Edit System Default Startup Apps") file="$configs/Startup_Apps.lua" ;;
         "Edit System Default Settings") file="$configs/SystemSettings.lua" ;;
         "Choose Kitty Terminal Theme") "$SCRIPTSDIR/Kitty_themes.sh" ;;
-        "Choose Ghostty Terminal Theme") "$SCRIPTSDIR/Ghostty_themes.sh" ;;
         "Configure Monitors (nwg-displays)") command -v nwg-displays &>/dev/null && nwg-displays || show_info "Install nwg-displays first" ;;
         "GTK Settings (nwg-look)") command -v nwg-look &>/dev/null && nwg-look || show_info "Install nwg-look first" ;;
         "QT Apps Settings (qt6ct)") command -v qt6ct &>/dev/null && qt6ct || show_info "Install qt6ct first" ;;
         "Choose Hyprland Animations") "$SCRIPTSDIR/Animations.sh" ;;
         "Choose Monitor Profiles") "$SCRIPTSDIR/MonitorProfiles.sh" ;;
-        "Choose Rofi Themes") "$SCRIPTSDIR/RofiThemeSelector.sh" ;;
         "Search Keybinds") "$SCRIPTSDIR/KeyBinds.sh" ;;
         "Toggle Waybar Weather units (C/F)") "$SCRIPTSDIR/Toggle-weather-waybar-units.sh" ;;
         "Toggle Game Mode") "$SCRIPTSDIR/GameMode.sh" ;;

@@ -33,11 +33,6 @@ hl.bind(
 	{ description = "clipboard manager" }
 )
 hl.bind(
-	mainMod .. " + SHIFT + R",
-	hl.dsp.exec_cmd("pkill rofi || true && " .. scriptsDir .. "/RofiThemeSelector.sh"),
-	{ description = "rofi theme selector" }
-)
-hl.bind(
 	mainMod .. " + CTRL + K",
 	hl.dsp.exec_cmd(scriptsDir .. "/Kitty_themes.sh"),
 	{ description = "Kitty theme selector" }

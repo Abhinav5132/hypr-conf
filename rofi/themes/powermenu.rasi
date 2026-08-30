@@ -99,7 +99,8 @@ listview {
 /*****----- Elements -----*****/
 element {
     enabled:                     true;
-    padding:                     35px 10px;
+    children:                    [ "element-text" ];
+    padding:                     35px 0px;
     border:                      0px solid;
     border-radius:               12px;
     background-color:            @alternate-background;
@@ -114,6 +115,8 @@ element-text {
     cursor:                      inherit;
     vertical-align:              0.5;
     horizontal-align:            0.5;
+    margin:                      0px;
+    padding:                     0px;
 }
 
 element selected.normal {
