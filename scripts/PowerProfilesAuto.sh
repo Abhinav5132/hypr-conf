@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
 # PowerProfilesAuto.sh — sync power-profiles-daemon + CPU boost to AC state
 #   battery -> power-saver + cpufreq boost off
 #   AC      -> balanced    + cpufreq boost on

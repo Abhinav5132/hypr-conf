@@ -1,13 +1,3 @@
--- ==================================================
---  KoolDots -> hypr-lua (2026)
---  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
---
--- Vendor defaults for window rules and layer rules.
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
---
--- Rules are evaluated top to bottom, so order matters!
--- ==================================================
-
 --- TAGS ---------------------------------------------------------
 -- Browser tags
 hl.window_rule({ match = { class = "^([Ff]irefox|org.mozilla.firefox|[Ff]irefox-esr|[Ff]irefox-bin)$" }, tag = "+browser" })
@@ -22,10 +12,10 @@ hl.window_rule({ match = { class = "^(zen-alpha|zen)$" }, tag = "+browser" })
 -- Notif tags
 hl.window_rule({ match = { class = "^(swaync-control-center|swaync-notification-window|swaync-client|class)$" }, tag = "+notif" })
 
--- KooL settings tags
-hl.window_rule({ match = { title = "^(KooL Quick Cheat Sheet)$" }, tag = "+KooL_Cheat" })
-hl.window_rule({ match = { title = "^(KooL Hyprland Settings)$" }, tag = "+KooL_Settings" })
-hl.window_rule({ match = { class = "^(nwg-displays|nwg-look)$" }, tag = "+KooL-Settings" })
+-- Settings / Cheat sheet tags
+hl.window_rule({ match = { title = "^(Hyprland Quick Cheat Sheet|Quick Cheat Sheet)$" }, tag = "+quick_cheat" })
+hl.window_rule({ match = { title = "^(Quick Settings|Hyprland Settings)$" }, tag = "+quick_settings" })
+hl.window_rule({ match = { class = "^(nwg-displays|nwg-look)$" }, tag = "+quick_settings" })
 
 -- Terminal tags
 hl.window_rule({ match = { class = "^(ghostty|wezterm|Alacritty|kitty|kitty-dropterm)$" }, tag = "+terminal" })
@@ -316,10 +306,10 @@ hl.window_rule({
     size   = { "monitor_w*0.6", "monitor_h*0.6" },
 })
 
--- Named rule for KooL Cheat (tag)
+-- Named rule for Quick Cheat (tag)
 hl.window_rule({
-    name   = "KooL Cheat (tag)",
-    match  = { tag = "KooL_Cheat" },
+    name   = "Quick Cheat (tag)",
+    match  = { tag = "quick_cheat" },
     float  = true,
     center = true,
     size   = { "monitor_w*0.65", "monitor_h*0.9" },
@@ -354,10 +344,10 @@ hl.window_rule({
     opacity = "1.0",
 })
 
--- Named rule for KooL Settings (tag)
+-- Named rule for Quick Settings (tag)
 hl.window_rule({
-    name   = "KooL Settings (tag)",
-    match  = { tag = "KooL-Settings" },
+    name   = "Quick Settings (tag)",
+    match  = { tag = "quick_settings" },
     float  = true,
     center = true,
 })

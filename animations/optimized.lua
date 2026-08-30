@@ -1,7 +1,5 @@
--- /* ---- https://github.com/LinuxBeginnings ---- */  #
 --
 -- name "Optimized"
--- credit https://github.com/prasanthrangan/hyprdots
 --
 -- Curves (Bezier) ---------------------------------------------
 hl.curve("wind",            { type = "bezier", points = { { 0.05, 0.85 }, { 0.03, 0.97 } } })

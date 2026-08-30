@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# ==================================================
-#  KoolDots -> hypr-lua (2026)
-#  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
-# ==================================================
 # Parses Lua keybind configs (hl.bind("MODS + KEY", action, { description = ... }))
 # and produces a rofi-friendly listing, mirroring the old hyprlang parser.
 import sys

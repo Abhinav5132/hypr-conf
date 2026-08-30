@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots -> hypr-lua (2026)
-#  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
-# ==================================================
 # Shared helper: source default app values from the Lua config tree.
 # Replaces sourcing the old hyprlang 01-UserDefaults.conf / UserDefaults.conf.
 #

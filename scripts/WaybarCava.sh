@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
 # WaybarCava.sh — playback-gated cava visualizer for waybar
 # Streams cava frames only while a media player reports "Playing";
 # emits blank frames when idle so the module clears instead of burning

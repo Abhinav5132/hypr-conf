@@ -1,9 +1,4 @@
 -- ==================================================
---  KoolDots -> hypr-lua (2026)
---  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
--- ==================================================
--- Decoration Settings
---
 -- Hyprland Wiki Links
 --  Animation  - https://wiki.hyprland.org/Configuring/Animations/
 --  Decoration - https://wiki.hyprland.org/Configuring/Variables/#decoration
@@ -15,36 +10,35 @@
 local colors = require("wallust.wallust-hyprland")
 
 hl.config({
-    general = {
-        border_size = 1,
-        gaps_in     = 0,
-        gaps_out    = 0,
+	general = {
+		border_size = 1,
+		gaps_in = 0,
+		gaps_out = 0,
 
-        ["col.active_border"]   = colors.color12,
-        ["col.inactive_border"] = colors.color10,
-    },
+		["col.active_border"] = colors.color12,
+		["col.inactive_border"] = colors.color10,
+	},
 
-    decoration = {
-        rounding = 10,
+	decoration = {
+		rounding = 5,
 
-        -- Performance: blur & shadows disabled (heaviest compositor effects)
-        blur = {
-            enabled = false,
-        },
-        shadow = {
-            enabled = false,
-        },
+		blur = {
+			enabled = false,
+		},
+		shadow = {
+			enabled = false,
+		},
 
-        active_opacity    = 1.0,
-        inactive_opacity  = 1.0,
-        fullscreen_opacity = 1.0,
-    },
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
+		fullscreen_opacity = 1.0,
+	},
 
-    group = {
-        ["col.border_active"] = colors.color15,
+	group = {
+		["col.border_active"] = colors.color15,
 
-        groupbar = {
-            ["col.active"] = colors.color0,
-        },
-    },
+		groupbar = {
+			["col.active"] = colors.color0,
+		},
+	},
 })

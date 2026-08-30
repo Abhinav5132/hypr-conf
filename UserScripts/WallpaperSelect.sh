@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
 # This script for selecting wallpapers (SUPER W)
 
 # WALLPAPERS PATH
@@ -125,7 +119,6 @@ menu() {
     fi
   done
 }
-
 
 modify_startup_config() {
   local selected_file="$1"

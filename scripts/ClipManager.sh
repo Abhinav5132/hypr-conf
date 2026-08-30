@@ -1,31 +1,18 @@
 #!/usr/bin/env bash
-# ==================================================
-#  KoolDots (2026)
-#  Project URL: https://github.com/LinuxBeginnings
-#  License: GNU GPLv3
-#  SPDX-License-Identifier: GPL-3.0-or-later
-# ==================================================
-# Clipboard Manager. This script uses cliphist, rofi, and wl-copy.
+# Clipboard Manager using cliphist, rofi, and wl-copy
 
-# Variables
 rofi_theme="$HOME/.config/rofi/config-clipboard.rasi"
-msg='👀 **note**  CTRL DEL = cliphist del (entry)   or   ALT DEL - cliphist wipe (all)'
-# Actions:
-# CTRL Del to delete an entry
-# ALT Del to wipe clipboard contents
+msg='CTRL DEL = cliphist del (entry)   or   ALT DEL - cliphist wipe (all)'
 
-# Check if rofi is already running
-if pidof rofi > /dev/null; then
-  pkill rofi
-fi
+pidof rofi >/dev/null && pkill rofi
 
 while true; do
     result=$(
         rofi -i -dmenu \
             -kb-custom-1 "Control-Delete" \
             -kb-custom-2 "Alt-Delete" \
-            -config $rofi_theme < <(cliphist list) \
-			-mesg "$msg" 
+            -config "$rofi_theme" < <(cliphist list) \
+            -mesg "$msg"
     )
 
     case "$?" in
@@ -33,15 +20,9 @@ while true; do
             exit
             ;;
         0)
-            case "$result" in
-                "")
-                    continue
-                    ;;
-                *)
-                    cliphist decode <<<"$result" | wl-copy
-                    exit
-                    ;;
-            esac
+            [[ -z "$result" ]] && continue
+            cliphist decode <<<"$result" | wl-copy
+            exit
             ;;
         10)
             cliphist delete <<<"$result"
@@ -51,4 +32,3 @@ while true; do
             ;;
     esac
 done
-

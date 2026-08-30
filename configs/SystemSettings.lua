@@ -1,12 +1,3 @@
--- ==================================================
---  KoolDots -> hypr-lua (2026)
---  License: GNU GPLv3 / SPDX: GPL-3.0-or-later
---
--- Default Hyprland settings.
--- See https://wiki.hypr.land/Configuring/Basics/Variables/
--- NOTE: some settings live in UserConfigs/UserDecorations.lua and UserAnimations.lua
--- ==================================================
-
 local G = require("_shared")
 local scriptsDir = G.scriptsDir
 
@@ -20,30 +11,6 @@ hl.config({
         split_bias = 0,
         precise_mouse_move = false,
         special_scale_factor = 0.8,
-    },
-
-    master = {
-        new_status = "slave",
-        new_on_top = false,
-        new_on_active = "none",
-        orientation = "left",
-        mfact = 0.55,
-        slave_count_for_center_master = 2,
-        center_master_fallback = "left",
-        smart_resizing = true,
-        drop_at_cursor = true,
-        always_keep_position = false,
-    },
-
-    scrolling = {
-        -- Default width of new windows (0.1 - 1.0)
-        column_width = 0.80,
-        -- If only one window is open, should it span the whole screen?
-        fullscreen_on_one_column = true,
-        -- Direction: right, left, up, or down
-        direction = "right",
-        -- Center the focused window automatically
-        follow_focus = true,
     },
 
     general = {

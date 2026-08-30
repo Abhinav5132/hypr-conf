@@ -1,4 +1,3 @@
--- /* ---- https://github.com/LinuxBeginnings ---- */
 -- /* wallust template - colors-hyprland (Lua) */
 
 local colors = {

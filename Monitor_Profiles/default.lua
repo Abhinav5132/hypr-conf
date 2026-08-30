@@ -1,4 +1,3 @@
--- /* ---- https://github.com/LinuxBeginnings ---- */  #
 -- default Monitor config (Lua port)
 --
 -- Monitor Configuration
