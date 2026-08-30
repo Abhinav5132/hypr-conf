@@ -87,7 +87,7 @@ fi
 CURRENT_MON_PIC_NAME=$(basename "$CURRENT_MON_PIC_PATH")
 
 # Rofi command
-rofi_command="rofi -i -show -dmenu -config $rofi_theme -theme-str $rofi_override"
+rofi_command="rofi -i -dmenu -theme $rofi_theme"
 
 # Sorting Wallpapers
 menu() {

@@ -1,5 +1,19 @@
 /* Rofi Configuration */
 
-@import "~/.config/rofi/0-shared-fonts.rasi"
+configuration {
+    modi:                       "drun,run,filebrowser,window";
+    show-icons:                 true;
+    drun-icon-theme:            "breeze-dark";
+    display-drun:               " ";
+    display-run:                " ";
+    display-filebrowser:        " ";
+    display-window:             " ";
+    drun-display-format:        "{name}";
+    window-format:              "{w} · {c} · {t}";
+    hover-select:               true;
+    me-select-entry:            "";
+    me-accept-entry:            "MousePrimary";
+}
 
-@theme "~/.config/rofi/themes/LonerOrZ.rasi"
+@import "~/.config/rofi/0-shared-fonts.rasi"
+@theme "~/.config/rofi/themes/launcher.rasi"

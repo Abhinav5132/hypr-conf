@@ -114,6 +114,8 @@ hl.bind(
 	hl.dsp.exec_cmd(scriptsDir .. "/KillActiveProcess.sh"),
 	{ description = "Terminate active process" }
 )
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(scriptsDir .. "/RofiPowerMenu.sh"), { description = "powermenu" })
+hl.bind("CTRL + ALT + P", hl.dsp.exec_cmd(scriptsDir .. "/RofiPowerMenu.sh"), { description = "powermenu" })
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("makoctl restore"), { description = "restore last notification" })
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("makoctl dismiss -a"), { description = "dismiss all notifications" })
 hl.bind(
@@ -122,10 +124,11 @@ hl.bind(
 	{ description = "Quick settings menu" }
 )
 
--- Cycle windows
-hl.bind(mainMod .. " + J", hl.dsp.layout("cyclenext"), { description = "cycle next window" })
-hl.bind(mainMod .. " + K", hl.dsp.layout("cycleprev"), { description = "cycle prev window" })
-hl.bind("ALT + Tab", hl.dsp.layout("cyclenext"), { description = "cycle next window" })
+-- Cycle windows; if floating bring to top
+hl.bind("ALT + tab", hl.dsp.window.cycle_next(), { description = "cycle next window" })
+hl.bind("ALT + tab", hl.dsp.window.bring_to_top(), { description = "bring active to top" })
+hl.bind(mainMod .. " + j", hl.dsp.window.cycle_next(), { description = "cycle next window" })
+hl.bind(mainMod .. " + k", hl.dsp.window.cycle_next({ prev = true }), { description = "cycle prev window" })
 
 --- Special Keys / Hot Keys --------------------------------------
 
