@@ -88,7 +88,7 @@
 	"tooltip": true,
 	"tooltip-format": "{timeTo} {power}w",
 	"on-click-middle": "$HOME/.config/hypr/scripts/ChangeBlur.sh",
-	"on-click-right": "$HOME/.config/hypr/scripts/RofiPowerMenu.sh",
+	"on-click-right": "$HOME/.config/hypr/scripts/Wlogout.sh",
 },
 
 "cpu#forest": {
