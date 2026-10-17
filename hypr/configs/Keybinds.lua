@@ -11,6 +11,13 @@ hl.bind(
 	hl.dsp.exec_cmd("pkill rofi || true && rofi -show drun -modi drun,filebrowser,run,window"),
 	{ description = "app launcher" }
 )
+
+-- Super + Caps Lock to Launch rofi menu
+hl.bind(
+	mainMod .. " + CAPS_LOCK",
+	hl.dsp.exec_cmd("pkill rofi || true && rofi -show drun -modi drun,filebrowser,run,window"),
+	{ description = "app launcher (super+caps lock)" }
+)
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd('xdg-open "https://"'), { description = "open default browser" })
 
 -- Desktop overview (tries quickshell first, falls back to ags)
@@ -54,16 +61,6 @@ hl.bind(
 	mainMod .. " + CTRL + ALT + B",
 	hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"),
 	{ description = "toggle waybar on/off" }
-)
-hl.bind(
-	mainMod .. " + CTRL + B",
-	hl.dsp.exec_cmd(scriptsDir .. "/WaybarStyles.sh"),
-	{ description = "waybar styles menu" }
-)
-hl.bind(
-	mainMod .. " + ALT + B",
-	hl.dsp.exec_cmd(scriptsDir .. "/WaybarLayout.sh"),
-	{ description = "waybar layout menu" }
 )
 
 -- Night light toggle (Hyprsunset)
@@ -158,7 +155,7 @@ hl.bind(
 	hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --toggle"),
 	{ locked = true, description = "toggle mute" }
 )
-hl.bind("XF86Sleep", hl.dsp.exec_cmd("systemctl suspend"), { locked = true, description = "sleep" })
+-- hl.bind("XF86Sleep", hl.dsp.exec_cmd("systemctl suspend"), { locked = true, description = "sleep" })
 hl.bind(
 	"XF86Rfkill",
 	hl.dsp.exec_cmd(scriptsDir .. "/AirplaneMode.sh"),

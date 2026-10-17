@@ -10,7 +10,7 @@ uptime_str="$(uptime -p | sed -e 's/up //g')"
 # Options (Nerd Font Icons)
 lock=''
 suspend=''
-logout='󰍃'
+logout=''
 reboot=''
 shutdown=''
 

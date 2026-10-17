@@ -5,4 +5,4 @@
 --   hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("ghostty"), { description = "Open terminal" })
 -- ==================================================
 
-hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
+-- hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
